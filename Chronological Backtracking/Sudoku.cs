@@ -243,16 +243,48 @@ public class Sudoku
 	public bool AnyEmptyDomains(Square changedSquare)
 	{
         Square[] affectedSquares = GetAffectedSquares(changedSquare);
-
+        
 		foreach (Square square in affectedSquares)
 		{
 			if (Squares[square.position.x, square.position.y].value == 0 && square.domain.Count == 0)
 				return true;
         }
-
 		return false;
 	}
 
+	public static Square SelectMostConstrainedSquare(List<Square> squares)
+	{
+		Square best = default;
+
+		int minDomainSize = int.MaxValue;
+		
+		
+		
+		foreach (Square square in squares)
+		{
+			// skip assigned or fixed squares
+			if (square.value != 0 || square.isFixed)
+			{
+				continue;
+			}
+			
+			//readable variable for current square demain
+			int domainSize = square.domain.Count;
+			
+			// if domain smaller than current lowest take this square
+			if (domainSize < minDomainSize)
+			{
+				minDomainSize = domainSize;
+				best = square;
+				
+				// can't do better than 1, break out of the foreach loop
+				if (domainSize == 1)
+					break;
+			}
+		}
+
+		return best;
+	}
 }
 
 //A single square in a box

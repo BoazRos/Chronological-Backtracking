@@ -1,7 +1,6 @@
 ﻿public abstract class SudokuAlgorithm
 {
     public abstract (Sudoku, int) Apply(Sudoku sudoku);
-    
 }
 
 public class ChronologicBacktracking : SudokuAlgorithm
@@ -125,6 +124,76 @@ public class ForwardChecking : SudokuAlgorithm
 
         // No values worked, return false
         return (false, null);
+    }
+}
+
+public class ForwardCheckingMostConstrained : SudokuAlgorithm
+{
+    public override (Sudoku, int) Apply(Sudoku sudoku)
+    {
+        //Create hardcopy so orginal wont be changed
+        Sudoku sudokuCopy = new Sudoku(sudoku);
+
+        // Create a queue of empty squares
+        List<Square> emptySquares = sudokuCopy.FindAllEmptySquare();
+
+        // Setup domains for all empty squares
+        for(int i = 0; i < 9; i++)
+        {
+            for(int j = 0; j < 9; j++) { 
+                sudokuCopy.UpdateDomains(sudokuCopy.Squares[i,j]);
+            }
+        }
+
+        // Apply the recursive function
+        (bool solved, Sudoku result) = ApplyRecursive(sudokuCopy);
+
+        if (solved)
+        {
+            return (result, 0);
+        }
+
+        return (result, 0/1);
+    }
+
+    public (bool solved, Sudoku result) ApplyRecursive(Sudoku sudoku)
+    {
+        // 1. if no empty squares remain -> sudoku solved
+        List<Square> emptySquares = sudoku.FindAllEmptySquare();
+        if (emptySquares.Count == 0)
+        {
+            return (true, sudoku);
+        }
+        
+        //2. select most constrained empty square. (the one with the least options)
+        Square mostConstrained = Sudoku.SelectMostConstrainedSquare(emptySquares);
+    
+        //3. try values from the domain
+        foreach (int tryInt in mostConstrained.domain)
+        {
+            Sudoku temp = new Sudoku(sudoku);
+            (int x, int y) changeIndex = (mostConstrained.position.x, mostConstrained.position.y);
+            Square tempSquare = temp.Squares[mostConstrained.position.x, mostConstrained.position.y];
+            
+            temp.Squares[changeIndex.x, changeIndex.y].SetValue(tryInt);
+            temp.UpdateDomains(tempSquare);
+
+            if (temp.AnyEmptyDomains(tempSquare))
+            {
+                continue;
+            }
+            
+            //4. forward check
+            var result = ApplyRecursive(temp);
+            if (result.solved)
+            {
+                return result;
+            }
+            
+        }
+            
+        
+        return (false, sudoku);
     }
 }
 
