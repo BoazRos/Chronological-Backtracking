@@ -3,6 +3,9 @@
     public abstract (Sudoku, int) Apply(Sudoku sudoku);
 }
 
+// --------------------------------------------------------------------------
+// Forward checking with Most Constrained Variable
+// --------------------------------------------------------------------------
 public class ChronologicBacktracking : SudokuAlgorithm
 {
     public override (Sudoku, int) Apply(Sudoku sudoku)
@@ -61,6 +64,9 @@ public class ChronologicBacktracking : SudokuAlgorithm
     }
 }
 
+// --------------------------------------------------------------------------
+// Forward checking
+// --------------------------------------------------------------------------
 public class ForwardChecking : SudokuAlgorithm
 {
     public override (Sudoku, int) Apply(Sudoku sudoku)
@@ -127,6 +133,9 @@ public class ForwardChecking : SudokuAlgorithm
     }
 }
 
+// --------------------------------------------------------------------------
+// Forward checking with Most Constrained Variable
+// --------------------------------------------------------------------------
 public class ForwardCheckingMostConstrained : SudokuAlgorithm
 {
     public override (Sudoku, int) Apply(Sudoku sudoku)
@@ -155,7 +164,15 @@ public class ForwardCheckingMostConstrained : SudokuAlgorithm
 
         return (result, 0/1);
     }
-
+    // --------------------------------------------------------------------------
+    /* 1. if no empty squares remain -> sudoku solved
+     * 2. select most constrained empty square. (the one with the least options)
+     * 3. try values from the domain
+     * 4. forward check
+     * 5. check if returned sudoku is solved
+     *   5.A if solved return
+     *   5.B if not solved try another value
+     */
     public (bool solved, Sudoku result) ApplyRecursive(Sudoku sudoku)
     {
         // 1. if no empty squares remain -> sudoku solved
@@ -165,10 +182,10 @@ public class ForwardCheckingMostConstrained : SudokuAlgorithm
             return (true, sudoku);
         }
         
-        //2. select most constrained empty square. (the one with the least options)
+        // 2. select most constrained empty square. (the one with the least options)
         Square mostConstrained = Sudoku.SelectMostConstrainedSquare(emptySquares);
-    
-        //3. try values from the domain
+        
+        // 3. try values from the domain
         foreach (int tryInt in mostConstrained.domain)
         {
             Sudoku temp = new Sudoku(sudoku);
@@ -183,20 +200,22 @@ public class ForwardCheckingMostConstrained : SudokuAlgorithm
                 continue;
             }
             
-            //4. forward check
+            // 4. forward check
             var result = ApplyRecursive(temp);
+            
+            // 5. exit loop when sudoku is solved
             if (result.solved)
             {
                 return result;
             }
-            
         }
-            
-        
         return (false, sudoku);
     }
 }
 
+// --------------------------------------------------------------------------
+// Forward checking with Most Constrained Variable
+// --------------------------------------------------------------------------
 // An implementation of the Iterated Local Search algorithm for solving Sudoku puzzles
 public class IteratedLocalSearch : SudokuAlgorithm
 {

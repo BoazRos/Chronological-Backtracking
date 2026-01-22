@@ -1,12 +1,13 @@
 ﻿using System.Diagnostics;
 using System.Runtime.InteropServices.Marshalling;
 using System.Security.AccessControl;
+using Chronological_Backtracking;
 
 public static class Program 
 {    
     public static void Main()
     {        
-        Test();
+        RunProgram();
     }
 
     public static void Test()
@@ -24,21 +25,19 @@ public static class Program
         else Console.WriteLine("No solution found");
     }
 
-    public static void ApplyIteratedLocalSearch()
+    public static void RunProgram()
     {
         //Example sudoku string
-        string sudokuString =
-            "0 0 3 0 2 0 6 0 0 " +
-            "9 0 0 3 0 5 0 0 1 " +
-            "0 0 1 8 0 6 4 0 0 " +
-            "0 0 8 1 0 2 9 0 0 " +
-            "7 0 0 0 0 0 0 0 8 " +
-            "0 0 6 7 0 8 2 0 0 " +
-            "0 0 2 6 0 9 5 0 0 " +
-            "8 0 0 2 0 3 0 0 9 " +
-            "0 0 5 0 1 0 3 0 0";
-
-        // consoleProgram();
+        // string sudokuString =
+        //     "0 0 3 0 2 0 6 0 0 " +
+        //     "9 0 0 3 0 5 0 0 1 " +
+        //     "0 0 1 8 0 6 4 0 0 " +
+        //     "0 0 8 1 0 2 9 0 0 " +
+        //     "7 0 0 0 0 0 0 0 8 " +
+        //     "0 0 6 7 0 8 2 0 0 " +
+        //     "0 0 2 6 0 9 5 0 0 " +
+        //     "8 0 0 2 0 3 0 0 9 " +
+        //     "0 0 5 0 1 0 3 0 0";
 
         bool running = true;
         bool paused = false;
@@ -49,7 +48,7 @@ public static class Program
 
             //consoleAverage() for the average amount of iteration of 50 runs
             //consoleProgram() for the amount of iterations of a single run with more details
-            consoleAverage();   // Your main program logic here
+            consoleQuestions();   // Your main program logic here
 
             while (Console.KeyAvailable) // clear leftover keys
                 Console.ReadKey(true);
@@ -75,8 +74,8 @@ public static class Program
 
         Console.WriteLine("Sudoku Solver exited. Goodbye!");
     }
-
-    public static void consoleProgram()
+    
+    public static void consoleQuestions()
     {
         SudokuBuilder builder = new();
 
@@ -84,7 +83,7 @@ public static class Program
         while (sudokuString.Length == 0)
         {
             Console.Clear();
-            Console.WriteLine("Give a Sudoku");
+            Console.WriteLine("Give a Sudoku: ");
             sudokuString = Console.ReadLine().Trim();
         }
 
@@ -101,75 +100,83 @@ public static class Program
             return;
         }
 
-        Console.WriteLine(new string('_', Console.WindowWidth));
+        SudokuAlgorithm algorithm = ChooseAlgorithm();
         
-        Console.WriteLine("Input:");
-        sudoku.Print();
-
-        Stopwatch timer =  new Stopwatch();
-        timer.Start();
-        SudokuAlgorithm algorithm = new IteratedLocalSearch();
-        (Sudoku solved, int iterations) = algorithm.Apply(sudoku);
-        timer.Stop();
+        Mode modus = chooseMode(algorithm, sudoku);
         
-        TimeSpan timeTaken = timer.Elapsed;
-        Console.WriteLine("\nSolved Output:");
-        solved.Print();
-        Console.WriteLine($"Solved in {iterations} iterations. With a time of: {timeTaken.ToString(@"mm\:ss\.ff")}");
+        modus.run();
     }
-
-    public static void consoleAverage()
+    
+    public static SudokuAlgorithm ChooseAlgorithm()
     {
-        const int MAX_RUNS = 50;
-        SudokuBuilder builder = new();
-
-        string sudokuString = "";
-        while (sudokuString.Length == 0)
+        bool validInput = false;
+        string choice = "";
+        SudokuAlgorithm algorithm =  new IteratedLocalSearch();
+        
+        while (!validInput)
         {
             Console.Clear();
-            Console.WriteLine("Give a Sudoku");
-            sudokuString = Console.ReadLine().Trim();
-        }
+            Console.WriteLine("Choose algorithm: ");
+            Console.Write("(I)terative, (B)acktracking, (F)orward Checking or (M)ost Constrained: ");
+            choice = Console.ReadLine().Trim().ToLower();
 
-        Sudoku sudoku;
-        try
-        {
-           sudoku = builder.BuildSudokuFromText(sudokuString);
-        }
-        catch
-        {
-            Console.ForegroundColor = ConsoleColor.Red;
-            Console.Error.WriteLine("Something went wrong");
-            Console.ResetColor();
-            return;
-        }
-
-        Console.WriteLine(new string('_', Console.WindowWidth));
-        
-        Console.WriteLine("Input:");
-        sudoku.Print();
-
-        Stopwatch timer =  new Stopwatch();
-        timer.Start();
-        SudokuAlgorithm algorithm = new IteratedLocalSearch();
-
-        List<int> iterations = new List<int>();
-
-        for (int i = 0; i < MAX_RUNS; i++)
-        {
-            (Sudoku solved, int iter) = algorithm.Apply(sudoku);
-            iterations.Add(iter);
-            if (i%10 == 0)
+            switch ( choice)
             {
-                Console.WriteLine($"Amount solved: {i}");
+                case "i" :
+                    algorithm = new IteratedLocalSearch();
+                    validInput = true;
+                    break;
+                case "b":
+                    algorithm = new ChronologicBacktracking();
+                    validInput = true;
+                    break;
+                case "f":
+                    algorithm = new ForwardChecking();
+                    validInput = true;
+                    break;
+                case "m":
+                    algorithm = new ForwardCheckingMostConstrained();
+                    validInput = true;
+                    break;
+                default:
+                    break;
             }
         }
-        double average = iterations.Average();
-        timer.Stop();
         
-        TimeSpan timeTaken = timer.Elapsed;
-        Console.WriteLine($"\nAverage Iterations: {average} iterations");
-        Console.WriteLine($"With a time of: {timeTaken.ToString(@"mm\:ss\.ff")}");
+        return algorithm;
     }
 
+    public static Mode chooseMode(SudokuAlgorithm algorithm, Sudoku  sudoku)
+    {
+        bool validInput = false;
+        string choice = "";
+        Mode modus =  new SingleMode(algorithm, sudoku);
+        
+        while (!validInput)
+        {
+            Console.Clear();
+            Console.WriteLine("Choose run mode: ");
+            Console.Write("(S)ingle Run or (A)verage run: ");
+            choice = Console.ReadLine().Trim().ToLower();
+
+            switch (choice)
+            {
+                case "s" :
+                    modus = new SingleMode(algorithm, sudoku);
+                    validInput = true;
+                    break;
+                case "a":
+                    modus = new AvarageMode(algorithm, sudoku);
+                    validInput = true;
+                    break;
+                default:
+                    break;
+            }
+        }
+        
+        return modus;
+    }
+    
+   
 }
+
