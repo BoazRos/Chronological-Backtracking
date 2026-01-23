@@ -4,7 +4,7 @@
 }
 
 // --------------------------------------------------------------------------
-// Forward checking with Most Constrained Variable
+// Chronologic Backtracking
 // --------------------------------------------------------------------------
 public class ChronologicBacktracking : SudokuAlgorithm
 {

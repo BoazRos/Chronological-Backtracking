@@ -1,5 +1,4 @@
 ﻿using System.Text;
-using System.Linq;
 
 //An entire sudoku with 9 boxes
 //Note that everything is zero indexed
