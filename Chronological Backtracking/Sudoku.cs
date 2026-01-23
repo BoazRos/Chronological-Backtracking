@@ -48,7 +48,7 @@ public class Sudoku
 		};
 	}
 	
-	// Left to right, top to bottem
+	// Left to right, top to bottom
 	public Square[,] GetBox(int boxIndex){
 		return new Square[,] {
 			{ Squares[(boxIndex/3)*3 + 0, (boxIndex%3)*3 + 0], Squares[(boxIndex/3)*3 + 0, (boxIndex%3)*3 + 1], Squares[(boxIndex/3)*3 + 0, (boxIndex%3)*3 + 2] },
@@ -310,7 +310,7 @@ public class Sudoku
 				continue;
 			}
 			
-			//readable variable for current square demain
+			//readable variable for current square domain
 			int domainSize = square.domain.Count;
 			
 			// if domain smaller than current lowest take this square

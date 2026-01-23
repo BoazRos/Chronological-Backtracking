@@ -4,13 +4,13 @@
 }
 
 // --------------------------------------------------------------------------
-// Chronologic Backtracking
+// Chronological Backtracking
 // --------------------------------------------------------------------------
 public class ChronologicBacktracking : SudokuAlgorithm
 {
     public override (Sudoku, int) Apply(Sudoku sudoku)
     {
-        //Create hardcopy so orgiginal wont be changed
+        //Create hardcopy so original won't be changed
         Sudoku sudokuCopy = new Sudoku(sudoku);
 
         // Create a list of empty squares
@@ -31,8 +31,8 @@ public class ChronologicBacktracking : SudokuAlgorithm
 
     public bool ApplyRecursive(Sudoku sudoku, List<Square> emptySquares, int depth)
     {
-        // Find an empty square (search sudoku, from left to right, top to bottem) 
-        // If there are none, return the sudoku as it is solved
+        // Find an empty square (search sudoku, from left to right, top to bottom) 
+        // If there are none, return the current validation of the sudoku
         if (depth >= emptySquares.Count)
         {
             return sudoku.valid();
@@ -67,13 +67,13 @@ public class ChronologicBacktracking : SudokuAlgorithm
 }
 
 // --------------------------------------------------------------------------
-// Forward checking
+// Forward Checking
 // --------------------------------------------------------------------------
 public class ForwardChecking : SudokuAlgorithm
 {
     public override (Sudoku, int) Apply(Sudoku sudoku)
     {
-        //Create hardcopy so orgiginal wont be changed
+        //Create hardcopy so original won't be changed
         Sudoku sudokuCopy = new Sudoku(sudoku);
 
         // Create a queue of empty squares
@@ -100,13 +100,13 @@ public class ForwardChecking : SudokuAlgorithm
 
     public (bool solved, Sudoku result) ApplyRecursive(Sudoku sudoku, List<Square> emptySquares, int depth)
     {
-        // Find an empty square (search sudoku, from left to right, top to bottem) 
+        // Find an empty square (search sudoku, from left to right, top to bottom) 
         // If there are none, return the sudoku as it is solved
         if (depth >= emptySquares.Count)
             return (true, sudoku);
 
 
-        //Go through all possible values in the squares domain. If a value makes it so another emtpy square has a empty domain, continue with searching.
+        //Go through all possible values in the squares domain. If a value makes it so another empty square has a empty domain, continue with searching.
         // If no values work go back to previous square, aka return false. 
         // Update domains
         // Check if any other empty square has an empty domain
@@ -122,7 +122,7 @@ public class ForwardChecking : SudokuAlgorithm
             temp.UpdateDomains(temp.Squares[square.position.x, square.position.y]);
             if (temp.AnyEmptyDomains(temp.Squares[square.position.x, square.position.y])) continue;
 
-            // If we are here, no empty domains where found, continue the search
+            // If we are here, no empty domains were found, continue the search
             (bool solved, Sudoku result) tuple = ApplyRecursive(temp, emptySquares, depth + 1);
             if (tuple.solved)
             {
@@ -136,13 +136,13 @@ public class ForwardChecking : SudokuAlgorithm
 }
 
 // --------------------------------------------------------------------------
-// Forward checking with Most Constrained Variable
+// Forward Checking with Most Constrained Variable
 // --------------------------------------------------------------------------
 public class ForwardCheckingMostConstrained : SudokuAlgorithm
 {
     public override (Sudoku, int) Apply(Sudoku sudoku)
     {
-        //Create hardcopy so orginal wont be changed
+        //Create hardcopy so original won't be changed
         Sudoku sudokuCopy = new Sudoku(sudoku);
         
         // Setup domains for all empty squares
@@ -213,7 +213,7 @@ public class ForwardCheckingMostConstrained : SudokuAlgorithm
 }
 
 // --------------------------------------------------------------------------
-// Forward checking with Most Constrained Variable
+// Forward Checking with Most Constrained Variable
 // --------------------------------------------------------------------------
 // An implementation of the Iterated Local Search algorithm for solving Sudoku puzzles
 public class IteratedLocalSearch : SudokuAlgorithm
