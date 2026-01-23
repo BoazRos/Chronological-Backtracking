@@ -56,7 +56,23 @@ public class Sudoku
 			{ Squares[(boxIndex/3)*3 + 2, (boxIndex%3)*3 + 0], Squares[(boxIndex/3)*3 + 2, (boxIndex%3)*3 + 1], Squares[(boxIndex/3)*3 + 2, (boxIndex%3)*3 + 2] }
 		};
     }
+	
+	public Square[] GetBoxline(int boxIndex){
+		Square[] box = new Square[9] { 
+			Squares[(boxIndex/3)*3 + 0, (boxIndex%3)*3 + 0], 
+			Squares[(boxIndex/3)*3 + 0, (boxIndex%3)*3 + 1], 
+			Squares[(boxIndex/3)*3 + 0, (boxIndex%3)*3 + 2], 
+			Squares[(boxIndex/3)*3 + 1, (boxIndex%3)*3 + 0], 
+			Squares[(boxIndex/3)*3 + 1, (boxIndex%3)*3 + 1], 
+			Squares[(boxIndex/3)*3 + 1, (boxIndex%3)*3 + 2], 
+			Squares[(boxIndex/3)*3 + 2, (boxIndex%3)*3 + 0], 
+			Squares[(boxIndex/3)*3 + 2, (boxIndex%3)*3 + 1], 
+			Squares[(boxIndex/3)*3 + 2, (boxIndex%3)*3 + 2] 
+		};
 
+		return box;
+	}
+	
 	public void Print()
 	{
 		ConsoleColor originalBg = Console.BackgroundColor;
@@ -125,6 +141,33 @@ public class Sudoku
 
 	}
 
+	public bool valid()
+	{
+		for (int i = 0; i < 9; i++)
+		{
+			if (!validLine(GetRow(i))) return false;
+			if (!validLine(GetColumn(i))) return false;
+			if (!validLine(GetBoxline(i))) return false;
+		}
+
+		return true;
+	}
+	
+	public bool validLine(Square[] line)
+	{
+		bool[] seen = new bool[10];
+		
+		foreach (var square in line)
+		{
+			int v = square.value;
+			if (v == 0) continue;
+			if (seen[v]) return false;
+			seen[v] = true;
+		}
+		
+		return true;
+	}
+	
 	//Fills all empty squares with random numbers that are not already used in the box
 	public void FillRandom()
 	{

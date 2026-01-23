@@ -23,7 +23,7 @@ public class ChronologicBacktracking : SudokuAlgorithm
         sudokuCopy.Evaluate();
         if(sudokuCopy.FindAllEmptySquare().Count > 0)
         {
-            return (null, 0);
+            return (sudoku, 0);
         }
 
         return (sudokuCopy, 0);
@@ -34,7 +34,9 @@ public class ChronologicBacktracking : SudokuAlgorithm
         // Find an empty square (search sudoku, from left to right, top to bottem) 
         // If there are none, return the sudoku as it is solved
         if (depth >= emptySquares.Count)
-            return true;
+        {
+            return sudoku.valid();
+        }
 
         // Loop from 1 to 9
         //      fill in the value
@@ -48,8 +50,8 @@ public class ChronologicBacktracking : SudokuAlgorithm
             sudoku.Squares[square.position.x, square.position.y].SetValue(i);
             sudoku.Evaluate(new int[] { square.position.x }, new int[] { square.position.y });
             
-            if(sudoku.Evaluation.TotalScore() == 0)
-            {
+            if(sudoku.valid())
+            {   
                 bool solved = ApplyRecursive(sudoku, emptySquares, depth + 1);
                 if (solved)
                 {
@@ -142,10 +144,7 @@ public class ForwardCheckingMostConstrained : SudokuAlgorithm
     {
         //Create hardcopy so orginal wont be changed
         Sudoku sudokuCopy = new Sudoku(sudoku);
-
-        // Create a queue of empty squares
-        List<Square> emptySquares = sudokuCopy.FindAllEmptySquare();
-
+        
         // Setup domains for all empty squares
         for(int i = 0; i < 9; i++)
         {
