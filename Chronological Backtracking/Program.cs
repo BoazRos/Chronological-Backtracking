@@ -114,7 +114,7 @@ public static class Program
         {
             Console.Clear();
             Console.WriteLine("Choose algorithm: ");
-            Console.Write("(I)terative, (B)acktracking, (F)orward Checking or (M)ost Constrained: ");
+            Console.Write("(B)acktracking, (F)orward Checking or (M)ost Constrained: ");
             choice = Console.ReadLine().Trim().ToLower();
 
             switch ( choice)

@@ -25,7 +25,7 @@ namespace Chronological_Backtracking
         {
             Console.WriteLine("\nSolved Output:");
             solved.Print();
-            Console.WriteLine($"Solved in: {_timeTaken.ToString(@"mm\:ss\.ff")}");
+            Console.WriteLine($"Solved in: {_timeTaken.ToString(@"mm\:ss\.ff")} min:sec:ms");
             Console.WriteLine(new string('_', Console.WindowWidth));
         }
 
@@ -107,7 +107,7 @@ namespace Chronological_Backtracking
             solved.Print();
 
             Console.WriteLine($"Average solve time: {_avarageSolveTime} ms");
-            Console.WriteLine($"With a total time of: {_timeTaken.ToString(@"mm\:ss\.ff")}");
+            Console.WriteLine($"With a total time of: {_timeTaken.ToString(@"mm\:ss\:ff")} min:sec:ms");
             Console.WriteLine(new string('_', Console.WindowWidth));
         }
     }
